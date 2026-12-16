@@ -34,9 +34,5 @@ CHANNEL_EMOJI = "📌"
 WELCOME_EMBED_COLOR = 0xFFB347
 
 
-# WELCOME BANNER
-WELCOME_BANNER_URL = ""
-
-
-# DATABASE
-# DATABASE_URL is configured in Railway.
+# WELCOME BANNER URL
+WELCOME_BANNER_URL = "https://media.discordapp.net/attachments/1581284706568245319/1582850159551840266/FRUITY-HEADER_3.png?ex=6b243f95&is=6b22ee15&hm=df7a1021ff3720752c22231ca45a44cf1b22bfdcf1ba5c6cef6b5af2d842d151&format=webp&quality=lossless&width=768&height=256"
