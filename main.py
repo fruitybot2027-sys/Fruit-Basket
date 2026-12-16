@@ -27,6 +27,7 @@ log = logging.getLogger("fruity-bot")
 class FruityBot(commands.Bot):
 
     def __init__(self):
+
         intents = discord.Intents.default()
         intents.members = True
 
@@ -50,6 +51,7 @@ class FruityBot(commands.Bot):
         )
 
         async with self.db_pool.acquire() as conn:
+
             await conn.execute("""
                 CREATE TABLE IF NOT EXISTS member_joins (
                     id BIGSERIAL PRIMARY KEY,
@@ -63,6 +65,7 @@ class FruityBot(commands.Bot):
         log.info("PostgreSQL connected!")
 
     async def close(self):
+
         if self.db_pool:
             await self.db_pool.close()
 
@@ -96,9 +99,7 @@ async def on_member_join(member: discord.Member):
 
     log.info(f"New member joined: {member}")
 
-    # =================================
     # AUTOMATIC HUMAN ROLE
-    # =================================
 
     if not member.bot:
 
@@ -109,6 +110,7 @@ async def on_member_join(member: discord.Member):
         if role:
 
             try:
+
                 await member.add_roles(
                     role,
                     reason="Automatic human member role"
@@ -117,21 +119,19 @@ async def on_member_join(member: discord.Member):
                 log.info(f"Human role assigned to {member}")
 
             except discord.Forbidden:
-                log.error("Cannot assign human role. Check role hierarchy and permissions.")
+
+                log.exception("Cannot assign human role.")
 
             except discord.HTTPException:
+
                 log.exception("Role assignment failed.")
 
-        else:
-            log.error("Human role ID was not found.")
-
-    # =================================
     # POSTGRESQL JOIN LOGGING
-    # =================================
 
     if bot.db_pool:
 
         try:
+
             async with bot.db_pool.acquire() as conn:
 
                 await conn.execute(
@@ -146,31 +146,33 @@ async def on_member_join(member: discord.Member):
                 )
 
         except Exception:
-            log.exception("Could not save member join to PostgreSQL.")
 
-    # =================================
+            log.exception("PostgreSQL join logging failed.")
+
     # FIND WELCOME CHANNEL
-    # =================================
 
     channel = member.guild.get_channel(
         config.WELCOME_CHANNEL_ID
     )
 
     if channel is None:
+
         log.error("Welcome channel was not found!")
         return
 
-    # =================================
-    # CREATE DISCORD EMBED
-    # =================================
+    # =====================================
+    # CREATE WELCOME EMBED
+    # =====================================
 
     embed = discord.Embed(
-        description=(
-            f"{config.WAVE_EMOJI} **Welcome to Fruity LLC!**\n\n"
 
-            f"We're so excited to have you join us, "
-            f"make sure to check out all the essential "
-            f"channels to get the full experience!\n\n"
+        description=(
+            f"{config.WAVE_EMOJI} **Welcome {member.mention} "
+            f"to Fruity LLC!**\n\n"
+
+            "We're so excited to have you join us, "
+            "make sure to check out all the essential "
+            "channels to get the full experience!\n\n"
 
             + "\n".join(
                 f"{config.CHANNEL_EMOJI} <#{channel_id}>"
@@ -180,55 +182,65 @@ async def on_member_join(member: discord.Member):
             + f"\n\nHope you enjoy your stay here "
             f"{config.HEART_EMOJI}"
         ),
+
         color=config.WELCOME_EMBED_COLOR
     )
 
     # MEMBER AVATAR
+
     embed.set_thumbnail(
         url=member.display_avatar.url
     )
 
-    # WELCOME BANNER
+    # FRUITY LLC BANNER
+
     if config.WELCOME_BANNER_URL:
 
         embed.set_image(
             url=config.WELCOME_BANNER_URL
         )
 
-    # EMBED FOOTER
+    # FOOTER
+
     embed.set_footer(
-        text="Fruity LLC • Enjoy your stay!"
+        text="FRUITY LLC • EST. 2025"
     )
 
     # TIMESTAMP
+
     embed.timestamp = discord.utils.utcnow()
 
-    # =================================
+    # =====================================
     # SEND PING + EMBED
-    # =================================
+    # =====================================
 
     try:
 
         await channel.send(
+
             content=member.mention,
+
             embed=embed,
+
             allowed_mentions=discord.AllowedMentions(
-                users=True,
+                users=[member],
                 roles=False,
                 everyone=False
             )
         )
 
         log.info(
-            f"Welcome ping and embed successfully sent for {member}"
+            f"Welcome message sent successfully for {member}"
         )
 
     except discord.Forbidden:
+
         log.exception(
-            "Missing permissions to send welcome message or embed."
+            "Missing permissions to send welcome embed."
         )
 
     except discord.HTTPException:
+
         log.exception(
             "Discord rejected the welcome message."
         )
@@ -243,6 +255,7 @@ if __name__ == "__main__":
     TOKEN = os.getenv("DISCORD_TOKEN")
 
     if not TOKEN:
+
         raise RuntimeError("DISCORD_TOKEN is missing!")
 
     bot.run(TOKEN)
